@@ -1,0 +1,52 @@
+\U mPuTTY
+
+This version of mPuTTY is intended for advanced users.
+
+Created by digi_cs (with Sanch0 and Claude), Nov 2026.
+
+mPuTTY is a modified build of PuTTY 0.85. Everything in this manual
+applies to it unchanged; on top of that it adds a few features for
+work with serial ports. They are listed below by the version that
+introduced them.
+
+\s{m4:}
+
+\quote{
+
+\s{Input buffer size}
+
+\quote{
+
+The \q{Connection} \u2192{->} \q{Serial} panel has a new setting,
+\q{Input buffer size (KB)}: the size of the input queue the serial
+driver keeps for the port. Default: 1024 KB.
+
+Under Windows this setting is critical. A typical default queue of
+4 KB holds only about 40 ms of data at 1 Mbaud (8N1, 100 000 bytes/s),
+while the Windows
+scheduler can easily take the CPU away from a process for 20, 60 or
+200+ ms. During such a pause nobody reads the port, the queue
+overflows and data is lost - a classic problem of Windows users. Do
+not economise: set 1 MB instead of 4 KB straight away. That covers
+more than 10 s of data at 1 Mbaud, and
+the losses stop.
+
+}
+
+\s{Event character}
+
+\quote{
+
+The checkbox \q{Event character} and the field
+\q{Event character (hex)} set a byte that makes rxfifo immediately flush
+its receive buffer to the PC as soon as that byte arrives - in the
+nearest USB transaction, without waiting for the latency timer.
+Default: enabled, 7F.
+
+Use it to speed up delivery of packets to the PC: after each packet
+send a single 7F (or the byte you chose in the settings), and the
+receiving side on the PC gets the packet immediately.
+
+}
+
+}

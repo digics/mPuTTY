@@ -2224,6 +2224,14 @@ char *dlg_editbox_get_utf8(dlgcontrol *ctrl, dlgparam *dp)
     return text;
 }
 
+void dlg_editbox_enable(dlgcontrol *ctrl, dlgparam *dp, int en)
+{
+    struct winctrl *c = dlg_findbyctrl(dp, ctrl);
+    assert(c && c->ctrl->type == CTRL_EDITBOX);
+    EnableWindow(GetDlgItem(dp->hwnd, c->base_id), en);
+    EnableWindow(GetDlgItem(dp->hwnd, c->base_id+1), en);
+}
+
 void dlg_editbox_select_range(dlgcontrol *ctrl, dlgparam *dp,
                               size_t start, size_t len)
 {

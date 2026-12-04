@@ -64,6 +64,7 @@ if(HALIBUT AND PERL_EXECUTABLE)
   set(manual_sources
     ${CMAKE_CURRENT_BINARY_DIR}/copy.but
     ${CMAKE_CURRENT_SOURCE_DIR}/blurb.but
+    ${CMAKE_CURRENT_SOURCE_DIR}/mputty.but
     ${CMAKE_CURRENT_SOURCE_DIR}/intro.but
     ${CMAKE_CURRENT_SOURCE_DIR}/gs.but
     ${CMAKE_CURRENT_SOURCE_DIR}/using.but

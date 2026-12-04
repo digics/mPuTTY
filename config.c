@@ -1719,6 +1719,32 @@ static void serial_flow_handler(dlgcontrol *ctrl, dlgparam *dlg,
     }
 }
 
+static void serial_evtchar_handler(dlgcontrol *ctrl, dlgparam *dlg,
+                                   void *data, int event)
+{
+    Conf *conf = (Conf *)data;
+    if (event == EVENT_REFRESH) {
+        char str[8];
+        sprintf(str, "%02X", conf_get_int(conf, CONF_serevtchar) & 0xFF);
+        dlg_editbox_set(ctrl, dlg, str);
+        dlg_editbox_enable(ctrl, dlg, conf_get_bool(conf, CONF_serevtset));
+    } else if (event == EVENT_VALCHANGE) {
+        char *str = dlg_editbox_get(ctrl, dlg);
+        conf_set_int(conf, CONF_serevtchar, (int)(strtoul(str, NULL, 16) & 0xFF));
+        sfree(str);
+    }
+}
+
+static void serial_evtset_handler(dlgcontrol *ctrl, dlgparam *dlg,
+                                  void *data, int event)
+{
+    Conf *conf = (Conf *)data;
+    conf_checkbox_handler(ctrl, dlg, data, event);
+    if (event == EVENT_VALCHANGE)
+        dlg_editbox_enable(ctrl->context2.p, dlg,
+                           conf_get_bool(conf, CONF_serevtset));
+}
+
 void proxy_type_handler(dlgcontrol *ctrl, dlgparam *dlg,
                         void *data, int event)
 {
@@ -3258,6 +3284,8 @@ void setup_config_box(struct controlbox *b, bool midsession,
          */
         static const struct conf_editbox_handler_type conf_editbox_stopbits = {
             .type = EDIT_FIXEDPOINT, .denominator = 2};
+        static const struct conf_editbox_handler_type conf_editbox_kbytes = {
+            .type = EDIT_FIXEDPOINT, .denominator = 1024};
 
         ctrl_editbox(s, "Stop bits", 't', 40,
                      HELPCTX(serial_stopbits),
@@ -3269,6 +3297,19 @@ void setup_config_box(struct controlbox *b, bool midsession,
         ctrl_droplist(s, "Flow control", 'f', 40,
                       HELPCTX(serial_flow), serial_flow_handler,
                       I(ser_vt->serial_flow_mask));
+        ctrl_text(s, "", HELPCTX(no_help));
+        ctrl_editbox(s, "Input buffer size (KB)", 'i', 40,
+                     HELPCTX(no_help),
+                     conf_editbox_handler, I(CONF_serinbuf),
+                     CP(&conf_editbox_kbytes));
+        ctrl_text(s, "", HELPCTX(no_help));
+        dlgcontrol *ce = ctrl_checkbox(s, "Event character", 'e',
+                                       HELPCTX(no_help),
+                                       serial_evtset_handler, I(CONF_serevtset));
+        dlgcontrol *ee = ctrl_editbox(s, "Event character (hex)", 'h', 40,
+                                      HELPCTX(no_help),
+                                      serial_evtchar_handler, I(CONF_serevtchar), P(NULL));
+        ce->context2 = P(ee);
     }
 
     if (DISPLAY_RECONFIGURABLE_PROTOCOL(PROT_TELNET)) {

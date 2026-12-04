@@ -98,6 +98,13 @@ static char *serial_configure(Serial *serial, HANDLE serport, Conf *conf)
     DCB dcb;
     COMMTIMEOUTS timeouts;
 
+    int n = conf_get_int(conf, CONF_serinbuf);
+    if (SetupComm(serport, n, 4096))
+        logeventf(serial->logctx, "SetupComm: input queue %d bytes", n);
+    else
+        logeventf(serial->logctx, "SetupComm failed: %s",
+                  win_strerror(GetLastError()));
+
     /*
      * Set up the serial port parameters. If we can't even
      * GetCommState, we ignore the problem on the grounds that the
@@ -172,6 +179,12 @@ static char *serial_configure(Serial *serial, HANDLE serport, Conf *conf)
             break;
         }
         logeventf(serial->logctx, "Configuring %s flow control", str);
+
+        if (conf_get_bool(conf, CONF_serevtset)) {
+            dcb.EvtChar = (char)conf_get_int(conf, CONF_serevtchar);
+            logeventf(serial->logctx, "Configuring event character %02X",
+                      (unsigned)(unsigned char)dcb.EvtChar);
+        }
 
         if (!SetCommState(serport, &dcb))
             return dupprintf("Configuring serial port: %s",

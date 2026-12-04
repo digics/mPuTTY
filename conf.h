@@ -507,6 +507,21 @@ CONF_OPTION(serflow,
     SAVE_KEYWORD("SerialFlowControl"),
     STORAGE_ENUM(serflow),
 )
+CONF_OPTION(serinbuf,
+    VALUE_TYPE(INT),
+    DEFAULT_INT(1048576),
+    SAVE_KEYWORD("SerialInputBuffer"),
+)
+CONF_OPTION(serevtset,
+    VALUE_TYPE(BOOL),
+    DEFAULT_BOOL(true),
+    SAVE_KEYWORD("SerialEventCharSet"),
+)
+CONF_OPTION(serevtchar,
+    VALUE_TYPE(INT),
+    DEFAULT_INT(127),
+    SAVE_KEYWORD("SerialEventChar"),
+)
 
 /* SUPDUP options */
 CONF_OPTION(supdup_location,
